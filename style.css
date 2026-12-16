@@ -1,0 +1,658 @@
+/* ============================================================
+   风阅秋日 · A Day in the Autumn Wind
+   一本被秋风轻轻翻动的 9:16 动态艺术绘本
+   ============================================================ */
+
+:root {
+  --ivory: #f5efe0;
+  --ease-soft: cubic-bezier(0.22, 0.8, 0.2, 1);
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --leaf-gold: #e5b94f;
+  --leaf-edge: rgba(255, 248, 222, 0.58);
+  --leaf-vein: rgba(255, 250, 233, 0.64);
+  --intro-ink: rgba(95, 83, 68, 0.76);
+  --intro-soft: rgba(95, 83, 68, 0.52);
+  --wind-ink: rgba(95, 83, 68, 0.42);
+  --edge-ink: rgba(84, 72, 58, 0.78);
+  --chapter-ink: rgba(255, 250, 240, 0.78);
+  --chapter-rule: rgba(255, 250, 240, 0.3);
+  --sound-ink: rgba(255, 250, 240, 0.68);
+}
+
+.frame[data-tone="dawn"] {
+  --intro-ink: rgba(95, 83, 68, 0.76);
+  --intro-soft: rgba(95, 83, 68, 0.52);
+  --wind-ink: rgba(95, 83, 68, 0.42);
+  --edge-ink: rgba(84, 72, 58, 0.78);
+  --chapter-ink: rgba(255, 250, 240, 0.76);
+  --sound-ink: rgba(255, 250, 240, 0.68);
+}
+
+.frame[data-tone="day"] {
+  --wind-ink: rgba(250, 246, 238, 0.56);
+  --edge-ink: rgba(255, 252, 245, 0.88);
+  --chapter-ink: rgba(255, 252, 245, 0.82);
+  --sound-ink: rgba(255, 252, 245, 0.76);
+}
+
+.frame[data-tone="dusk"] {
+  --wind-ink: rgba(255, 249, 238, 0.6);
+  --edge-ink: rgba(255, 251, 241, 0.9);
+  --chapter-ink: rgba(255, 251, 242, 0.82);
+  --sound-ink: rgba(255, 251, 242, 0.76);
+}
+
+.frame[data-tone="night"] {
+  --wind-ink: rgba(255, 250, 239, 0.64);
+  --edge-ink: rgba(255, 252, 245, 0.92);
+  --chapter-ink: rgba(255, 252, 245, 0.84);
+  --sound-ink: rgba(255, 252, 245, 0.78);
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html,
+body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  overscroll-behavior: none;
+  background: #04060c;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-touch-callout: none;
+  touch-action: none;
+  font-family: "PingFang SC", "Hiragino Sans GB", "Songti SC", "STSong", "Noto Serif CJK SC", serif;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+button,
+video {
+  -webkit-tap-highlight-color: transparent;
+}
+
+button {
+  color: inherit;
+  font: inherit;
+}
+
+/* ---------- 舞台 ---------- */
+#stage {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background:
+    radial-gradient(120% 90% at 50% 18%, rgba(39, 45, 51, 0.4) 0%, rgba(5, 7, 12, 0) 62%),
+    #04060c;
+}
+
+.frame {
+  position: relative;
+  width: 100vw;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+  isolation: isolate;
+  background: #0a1226;
+  touch-action: none;
+  cursor: default;
+  outline: none;
+}
+
+@media (min-aspect-ratio: 9 / 16) {
+  .frame {
+    width: calc(100dvh * 9 / 16);
+    max-width: 100vw;
+    height: 100dvh;
+  }
+}
+
+/* ---------- 双层视频 ---------- */
+.layer {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  overflow: hidden;
+  background: var(--sky, #0a1226);
+  will-change: clip-path;
+  transform: translateZ(0);
+  backface-visibility: hidden;
+}
+
+.layer-poster {
+  position: absolute;
+  inset: 0;
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: cover;
+  transform: scale(1.002);
+}
+
+.layer video {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  opacity: 0;
+  background: transparent;
+  pointer-events: none;
+  transition: opacity 0.55s ease;
+  transform: translateZ(0);
+}
+
+.layer video.is-playing {
+  opacity: 1;
+}
+
+/* 极轻的上下晕影，只帮助底部落款呼吸 */
+.wash {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  background:
+    linear-gradient(to bottom,
+      rgba(4, 8, 18, 0.05) 0%,
+      rgba(4, 8, 18, 0) 15%,
+      rgba(4, 8, 18, 0) 82%,
+      rgba(4, 8, 18, 0.23) 100%);
+}
+
+/* ---------- 风迹与纸页边缘 ---------- */
+.wind-art {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.gust-line {
+  fill: none;
+  stroke: var(--wind-ink);
+  stroke-width: 0.95;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+  opacity: 0;
+}
+
+.edge-curl,
+.edge-hairline,
+.edge-line {
+  fill: none;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+  opacity: 0;
+  transition: opacity 0.18s ease;
+}
+
+.edge-curl {
+  stroke: var(--edge-ink);
+  stroke-width: 18;
+  opacity: 0;
+}
+
+.edge-hairline {
+  stroke: var(--edge-ink);
+  stroke-width: 0.75;
+  opacity: 0;
+}
+
+.edge-line {
+  stroke: var(--edge-ink);
+  stroke-width: 1.4;
+  opacity: 0;
+}
+
+/* ---------- 风中飘叶 ---------- */
+.gust-leaves {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.gust-leaf {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: var(--leaf-size, 12px);
+  height: calc(var(--leaf-size, 12px) * 62 / 48);
+  transform-origin: 50% 60%;
+  will-change: transform, opacity;
+  pointer-events: none;
+}
+
+.gust-leaf svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+/* ---------- 叶片 ---------- */
+.leaf-body {
+  fill: var(--leaf-gold);
+  fill-opacity: 0.97;
+  stroke: var(--leaf-edge);
+  stroke-width: 0.72;
+}
+
+.leaf-vein,
+.leaf-stem {
+  fill: none;
+  stroke: var(--leaf-vein);
+  stroke-width: 0.64;
+  stroke-linecap: round;
+}
+
+.leaf-stem {
+  stroke-width: 0.82;
+}
+
+.leaf-defs {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+/* ---------- 首页 ---------- */
+.intro {
+  position: absolute;
+  inset: 0;
+  z-index: 8;
+  pointer-events: none;
+}
+
+.intro-heading {
+  position: absolute;
+  left: 50%;
+  top: 24%;
+  width: min(92%, 560px);
+  transform: translateX(-50%);
+  text-align: center;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 1.4s ease;
+}
+
+.intro.is-visible .intro-heading {
+  opacity: 1;
+}
+
+.intro.is-blown .intro-heading {
+  opacity: 0;
+  transition: opacity 1.4s ease;
+}
+
+.intro-title {
+  margin-left: 0.32em;
+  font-family: "Songti SC", "STSong", "Noto Serif CJK SC", "Didot", serif;
+  font-weight: 300;
+  font-size: clamp(28px, 4.4vh, 39px);
+  line-height: 1.05;
+  letter-spacing: 0.32em;
+  color: var(--intro-ink);
+  white-space: nowrap;
+  animation: titleSpacing 2.4s 0.3s var(--ease-out) both;
+}
+
+@keyframes titleSpacing {
+  from { letter-spacing: 0.18em; }
+  to { letter-spacing: 0.32em; }
+}
+
+.intro-en {
+  margin-top: 13px;
+  margin-left: 0.34em;
+  font-family: "Didot", "Bodoni 72", "Times New Roman", Georgia, serif;
+  font-weight: 400;
+  font-size: clamp(7px, 0.92vh, 8.5px);
+  letter-spacing: 0.34em;
+  color: var(--intro-soft);
+  white-space: nowrap;
+}
+
+.intro-lines {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+  transition: opacity 1.3s ease;
+}
+
+.intro-lines path {
+  fill: none;
+  stroke: var(--intro-ink);
+  stroke-width: 0.9;
+  stroke-linecap: round;
+  stroke-dasharray: 100;
+  stroke-dashoffset: 100;
+  vector-effect: non-scaling-stroke;
+  opacity: 0.55;
+  animation: introLine 2.9s var(--ease-soft) forwards;
+}
+
+.intro-lines path:nth-child(1) { animation-delay: 0.85s; }
+.intro-lines path:nth-child(2) { animation-delay: 1.15s; }
+.intro-lines path:nth-child(3) { animation-delay: 1.45s; }
+
+.intro.is-blown .intro-lines {
+  opacity: 0;
+}
+
+@keyframes introLine {
+  to { stroke-dashoffset: 0; }
+}
+
+.intro-leaf-stage {
+  position: absolute;
+  left: 50%;
+  top: 51.5%;
+  width: 100%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 1.6s ease;
+}
+
+.intro.is-visible .intro-leaf-stage {
+  opacity: 1;
+}
+
+.intro-leaf-hit {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 88px;
+  height: 88px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  appearance: none;
+  -webkit-appearance: none;
+  pointer-events: auto;
+  cursor: pointer;
+  touch-action: none;
+}
+
+.intro-leaf-hit:focus-visible {
+  outline: 1px dashed var(--intro-soft);
+  outline-offset: 2px;
+  border-radius: 50%;
+}
+
+.intro-leaf {
+  display: block;
+  width: clamp(30px, 4.05vh, 39px);
+  height: calc(clamp(30px, 4.05vh, 39px) * 62 / 48);
+  transform-origin: 50% 100%;
+  animation: leafSway 5.8s ease-in-out infinite;
+  will-change: transform;
+}
+
+.intro-leaf svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+@keyframes leafSway {
+  0%, 100% { transform: rotate(-4.6deg) translateY(0); }
+  35% { transform: rotate(2.8deg) translateY(-2px); }
+  68% { transform: rotate(4.8deg) translateY(-1px); }
+}
+
+.intro-prompt,
+.intro-subprompt {
+  margin-left: 0.34em;
+  color: var(--intro-ink);
+  pointer-events: none;
+  text-align: center;
+  white-space: nowrap;
+  transition: opacity 1.2s ease;
+}
+
+.intro-prompt {
+  margin-top: 10px;
+  font-family: "Songti SC", "STSong", "Noto Serif CJK SC", serif;
+  font-weight: 300;
+  font-size: clamp(11px, 1.45vh, 13px);
+  letter-spacing: 0.34em;
+}
+
+.intro-subprompt {
+  margin-top: 10px;
+  font-family: "Songti SC", "STSong", "Noto Serif CJK SC", serif;
+  font-weight: 300;
+  font-size: clamp(7.5px, 1vh, 9px);
+  letter-spacing: 0.28em;
+  color: var(--intro-soft);
+}
+
+.intro.is-listening .intro-prompt {
+  opacity: 1;
+}
+
+.intro.is-blown .intro-prompt,
+.intro.is-blown .intro-subprompt {
+  opacity: 0;
+}
+
+.intro.is-blown .intro-leaf-hit {
+  pointer-events: none;
+}
+
+.intro.is-gone {
+  visibility: hidden;
+}
+
+/* ---------- 章节目录落款 ---------- */
+.chapter {
+  position: absolute;
+  left: 50%;
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 5.5%);
+  z-index: 9;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  transform: translateX(-50%) translateY(5px);
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  color: var(--chapter-ink);
+  transition: opacity 1.25s ease, transform 1.25s var(--ease-soft);
+}
+
+.chapter.is-visible {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+.chapter.is-fading {
+  opacity: 0;
+  transition-duration: 2.1s;
+}
+
+.chapter-name {
+  font-family: "Songti SC", "STSong", "Noto Serif CJK SC", serif;
+  font-weight: 300;
+  font-size: clamp(11px, 1.55vh, 13px);
+  letter-spacing: 0.44em;
+  text-indent: 0.44em;
+}
+
+.chapter-rule {
+  width: 18px;
+  height: 1px;
+  background: var(--chapter-ink);
+  opacity: 0.32;
+}
+
+.chapter-time {
+  font-family: "Didot", "Bodoni 72", "Times New Roman", Georgia, serif;
+  font-weight: 400;
+  font-size: clamp(8.5px, 1.1vh, 10px);
+  letter-spacing: 0.16em;
+  opacity: 0.8;
+}
+
+/* ---------- 极小声音开关 ---------- */
+.sound-toggle {
+  position: absolute;
+  right: calc(env(safe-area-inset-right, 0px) + 14px);
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 10px);
+  z-index: 11;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--sound-ink);
+  cursor: pointer;
+  opacity: 0.76;
+  transition: opacity 0.4s ease, color 1s ease;
+  touch-action: manipulation;
+}
+
+.sound-toggle:hover,
+.sound-toggle:focus-visible {
+  opacity: 0.95;
+  outline: none;
+}
+
+.sound-toggle svg {
+  display: block;
+  width: 17px;
+  height: 17px;
+  overflow: visible;
+}
+
+.sound-toggle .speaker {
+  fill: currentColor;
+  stroke: none;
+}
+
+.sound-toggle .wave {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.15;
+  stroke-linecap: round;
+  transition: opacity 0.35s ease;
+}
+
+.sound-toggle .slash {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.15;
+  stroke-linecap: round;
+  opacity: 0;
+  transition: opacity 0.35s ease;
+}
+
+.sound-toggle[data-muted="true"] .wave {
+  opacity: 0.12;
+}
+
+.sound-toggle[data-muted="true"] .slash {
+  opacity: 1;
+}
+
+/* ---------- 无障碍 ---------- */
+.sr-only {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ---------- 小屏 ---------- */
+@media (max-height: 700px) {
+  .intro-heading {
+    top: 22.5%;
+  }
+
+  .intro-title {
+    font-size: clamp(25px, 4.2vh, 32px);
+  }
+
+  .intro-en {
+    margin-top: 9px;
+  }
+
+  .intro-leaf-stage {
+    top: 50%;
+  }
+
+  .intro-leaf-hit {
+    width: 78px;
+    height: 78px;
+  }
+
+  .intro-leaf {
+    width: clamp(27px, 3.9vh, 32px);
+    height: calc(clamp(27px, 3.9vh, 32px) * 62 / 48);
+  }
+
+  .intro-prompt {
+    margin-top: 7px;
+    font-size: 10.5px;
+  }
+
+  .intro-subprompt {
+    margin-top: 8px;
+    font-size: 7.5px;
+  }
+
+  .chapter {
+    bottom: calc(env(safe-area-inset-bottom, 0px) + 4.6%);
+  }
+
+  .sound-toggle {
+    right: calc(env(safe-area-inset-right, 0px) + 8px);
+    bottom: calc(env(safe-area-inset-bottom, 0px) + 5px);
+  }
+}
+
+/* ---------- 减少动态偏好 ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .intro-leaf {
+    animation: none;
+  }
+
+  .intro-lines path {
+    animation-duration: 0.01ms;
+    animation-delay: 0ms;
+  }
+}

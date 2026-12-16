@@ -1,0 +1,22 @@
+{
+  "name": "wind-reads-autumn",
+  "version": "1.0.0",
+  "description": "风阅秋日 · A Day in the Autumn Wind — 风可以翻阅的动态艺术绘本",
+  "license": "MIT",
+  "author": "hamlin97",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "keywords": [
+    "wind",
+    "interactive-art",
+    "storybook",
+    "web-audio",
+    "microphone",
+    "video"
+  ]
+}
