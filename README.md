@@ -26,7 +26,7 @@
 需要 Node.js 18 或更高版本。项目没有第三方运行时依赖，无需 `npm install`。
 
 ```bash
-cd wind-reads-autumn
+cd A-Day-in-the-Autumn-Wind
 npm start
 ```
 
@@ -51,7 +51,7 @@ http://localhost:4173
 ## 项目结构
 
 ```text
-wind-reads-autumn/
+A-Day-in-the-Autumn-Wind/
 ├── index.html
 ├── css/
 │   └── style.css
