@@ -21,10 +21,12 @@
       <div class="layer" id="layerA">
         <div class="layer-poster" id="posterA" style="background-image:url('assets/posters/01.jpg')"></div>
         <video id="videoA" muted playsinline webkit-playsinline preload="auto" disablepictureinpicture draggable="false"></video>
+        <div class="page-leaves" id="leavesA" aria-hidden="true"></div>
       </div>
       <div class="layer" id="layerB">
         <div class="layer-poster" id="posterB" style="background-image:url('assets/posters/02.jpg')"></div>
         <video id="videoB" muted playsinline webkit-playsinline preload="auto" disablepictureinpicture draggable="false"></video>
+        <div class="page-leaves" id="leavesB" aria-hidden="true"></div>
       </div>
 
       <div class="wash" aria-hidden="true"></div>
@@ -80,7 +82,7 @@
       </button>
 
       <div class="sr-only" id="live" aria-live="polite"></div>
-      <div class="sr-only" id="instructions">轻触叶片可开启麦克风，授权后对着手机轻轻吹气即可翻页；也可以向左或向右滑动屏幕模拟风。第五页深夜播放结束后，画面停留，反方向滑动可回看，向前吹动会重新开始新的一天。</div>
+      <div class="sr-only" id="instructions">轻触叶片可开启麦克风。授权后轻轻吹气，会让当前画页的树叶随风飘动；向左或向右滑动屏幕翻页。第五页深夜播放结束后，画面停留，反方向滑动可回看，向前滑动会重新开始新的一天。</div>
 
       <!-- 叶片图形，供首页叶片与风中飘叶复用 -->
       <svg class="leaf-defs" aria-hidden="true" focusable="false">
@@ -89,6 +91,16 @@
             <path class="leaf-body" d="M24 53.5 C10 45 4.5 29 12.5 15.5 C15.8 10 19.8 5 24 2.5 C28.2 5 32.2 10 35.5 15.5 C43.5 29 38 45 24 53.5 Z" />
             <path class="leaf-vein" d="M24 52.5 C24 37 24 22 24 7 M24 38 C19.8 33.5 16 29.5 13.2 24.8 M24 31 C28.2 26.5 32 22.5 34.8 17.8" />
             <path class="leaf-stem" d="M24 52.5 C24 55.5 24 58.5 24 62" />
+          </symbol>
+          <symbol id="maple-symbol" viewBox="0 0 48 62">
+            <path class="leaf-body" d="M24 57 L20.4 46.2 C18.2 47.7 15.7 49 13 49.7 L16.1 40.8 C14 41.2 11.8 41.3 9.6 41 L16.2 33.4 C14.1 32.3 12.2 30.7 10.7 28.8 L18.8 28 C17.2 24.7 16.2 20.9 15.9 17 L22.9 23.1 C23 17.3 23.5 11.1 24 5 C24.5 11.1 25 17.3 25.1 23.1 L32.1 17 C31.8 20.9 30.8 24.7 29.2 28 L37.3 28.8 C35.8 30.7 33.9 32.3 31.8 33.4 L38.4 41 C36.2 41.3 34 41.2 31.9 40.8 L35 49.7 C32.3 49 29.8 47.7 27.6 46.2 Z" />
+            <path class="leaf-vein" d="M24 55 C24 46 24 30 24 9 M24 40 C20.5 36 17.8 32.2 15.5 27.6 M24 31 C27.5 27.6 30.2 24 32.5 19.8 M24 47 C21.2 44.3 18.7 41.6 16.5 38.5 M24 47 C26.8 44.3 29.3 41.6 31.5 38.5" />
+            <path class="leaf-stem" d="M24 56 C24 58.5 24 60.5 24 62" />
+          </symbol>
+          <symbol id="feather-symbol" viewBox="0 0 48 62">
+            <path class="leaf-body" d="M24 59 C15.5 45 13.5 30 20.2 12 C22 6.8 23.2 3.5 24 2 C24.8 3.5 26 6.8 27.8 12 C34.5 30 32.5 45 24 59 Z" />
+            <path class="leaf-vein" d="M24 56.5 C23.5 43 23.2 25 24 7 M24 44 C20.7 38.4 18.7 33.2 17.2 27.4 M24 35 C27.3 29.8 29.4 24.9 31 19.5 M24 25 C21.3 20.9 20 17 19.2 12.8 M24 18 C26.7 14.7 28 11.7 28.9 8.2" />
+            <path class="leaf-stem" d="M24 56.5 C24 58.8 24 60.5 24 62" />
           </symbol>
         </defs>
       </svg>

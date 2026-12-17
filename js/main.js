@@ -19,6 +19,11 @@
       sky: "#d8d0c0",
       tone: "dawn",
       theme: "#d8d0c0",
+      leafShape: "leaf",
+      leafGold: "#e5b94f",
+      leafEdge: "rgba(255, 247, 220, 0.58)",
+      leafVein: "rgba(255, 250, 233, 0.64)",
+      leafOpacity: 0.48,
     },
     {
       name: "清昼",
@@ -28,6 +33,11 @@
       sky: "#8fc9d9",
       tone: "day",
       theme: "#8fc9d9",
+      leafShape: "feather",
+      leafGold: "#e0a066",
+      leafEdge: "rgba(255, 238, 214, 0.58)",
+      leafVein: "rgba(255, 247, 236, 0.6)",
+      leafOpacity: 0.46,
     },
     {
       name: "斜阳",
@@ -37,6 +47,11 @@
       sky: "#316c6d",
       tone: "dusk",
       theme: "#316c6d",
+      leafShape: "maple",
+      leafGold: "#d98f5c",
+      leafEdge: "rgba(255, 228, 201, 0.55)",
+      leafVein: "rgba(255, 243, 228, 0.58)",
+      leafOpacity: 0.46,
     },
     {
       name: "暮色",
@@ -46,6 +61,11 @@
       sky: "#26457d",
       tone: "night",
       theme: "#1d3460",
+      leafShape: "maple",
+      leafGold: "#e1b05a",
+      leafEdge: "rgba(255, 245, 222, 0.55)",
+      leafVein: "rgba(255, 250, 236, 0.58)",
+      leafOpacity: 0.42,
     },
     {
       name: "深夜",
@@ -55,7 +75,56 @@
       sky: "#09243a",
       tone: "night",
       theme: "#071a2b",
+      leafShape: "maple",
+      leafGold: "#e5bd65",
+      leafEdge: "rgba(255, 249, 228, 0.55)",
+      leafVein: "rgba(255, 250, 237, 0.58)",
+      leafOpacity: 0.4,
     },
+  ];
+
+
+  const PAGE_LEAF_LAYOUTS = [
+    [
+      { x: 7, y: 18, s: 18, a: -28 },
+      { x: 86, y: 18, s: 14, a: 34 },
+      { x: 72, y: 46, s: 12, a: -15 },
+      { x: 14, y: 58, s: 22, a: 22 },
+      { x: 91, y: 70, s: 16, a: -36 },
+      { x: 31, y: 81, s: 14, a: 40 },
+    ],
+    [
+      { x: 11, y: 13, s: 16, a: 30 },
+      { x: 79, y: 19, s: 20, a: -20 },
+      { x: 90, y: 47, s: 13, a: 40 },
+      { x: 7, y: 54, s: 14, a: -32 },
+      { x: 27, y: 70, s: 17, a: 18 },
+      { x: 73, y: 79, s: 15, a: -24 },
+    ],
+    [
+      { x: 15, y: 18, s: 14, a: -22 },
+      { x: 84, y: 25, s: 18, a: 32 },
+      { x: 92, y: 56, s: 16, a: -18 },
+      { x: 9, y: 63, s: 13, a: 24 },
+      { x: 43, y: 82, s: 12, a: 45 },
+      { x: 70, y: 73, s: 20, a: -30 },
+    ],
+    [
+      { x: 18, y: 23, s: 18, a: 26 },
+      { x: 80, y: 18, s: 14, a: -30 },
+      { x: 90, y: 60, s: 16, a: 16 },
+      { x: 7, y: 50, s: 13, a: -23 },
+      { x: 61, y: 83, s: 13, a: 35 },
+      { x: 34, y: 75, s: 16, a: -40 },
+    ],
+    [
+      { x: 13, y: 28, s: 20, a: -25 },
+      { x: 83, y: 23, s: 16, a: 30 },
+      { x: 91, y: 65, s: 18, a: -20 },
+      { x: 11, y: 69, s: 14, a: 20 },
+      { x: 66, y: 81, s: 14, a: -35 },
+      { x: 30, y: 50, s: 13, a: 40 },
+    ],
   ];
 
   const FINAL_PAGE = PAGES.length - 1;
@@ -100,8 +169,8 @@
      ----------------------------- */
   const frame = $("#frame");
   const layers = [
-    { el: $("#layerA"), poster: $("#posterA"), video: $("#videoA") },
-    { el: $("#layerB"), poster: $("#posterB"), video: $("#videoB") },
+    { el: $("#layerA"), poster: $("#posterA"), video: $("#videoA"), leaves: $("#leavesA") },
+    { el: $("#layerB"), poster: $("#posterB"), video: $("#videoB"), leaves: $("#leavesB") },
   ];
   const windArt = $("#windArt");
   const gustLines = $("#gustLines");
@@ -210,6 +279,35 @@
     }
     video.muted = true;
     video.playsInline = true;
+    preparePageLeaves(layer, pageIndex);
+  }
+
+  function preparePageLeaves(layer, pageIndex) {
+    const container = layer.leaves;
+    if (!container) return;
+    const key = String(pageIndex);
+    if (container.dataset.page === key) return;
+    container.dataset.page = key;
+    container.replaceChildren();
+
+    const page = PAGES[pageIndex];
+    const layout = PAGE_LEAF_LAYOUTS[pageIndex] || [];
+    layout.forEach((spec, index) => {
+      const leaf = document.createElement("div");
+      leaf.className = "page-leaf";
+      leaf.style.left = `${spec.x}%`;
+      leaf.style.top = `${spec.y}%`;
+      leaf.style.setProperty("--leaf-size", `${spec.s}px`);
+      leaf.style.setProperty("--leaf-gold", page.leafGold);
+      leaf.style.setProperty("--leaf-edge", page.leafEdge);
+      leaf.style.setProperty("--leaf-vein", page.leafVein);
+      leaf.style.setProperty("--leaf-opacity", String(page.leafOpacity));
+      leaf.style.setProperty("--leaf-angle", `${spec.a}deg`);
+      leaf.style.setProperty("--idle-duration", `${6.2 + (index % 4) * 0.85}s`);
+      leaf.style.setProperty("--idle-delay", `${-((index * 1.37) % 6).toFixed(2)}s`);
+      leaf.innerHTML = `<div class="page-leaf-idle"><svg viewBox="0 0 48 62" aria-hidden="true"><use href="#${page.leafShape}-symbol"></use></svg></div>`;
+      container.appendChild(leaf);
+    });
   }
 
   function playVideo(video) {
@@ -612,6 +710,7 @@
     state.started = true;
     intro.classList.add("is-blown");
     introLeafHit.disabled = true;
+    introLeafHit.getAnimations().forEach((animation) => animation.cancel());
 
     const dir = direction === "forward" ? -1 : 1;
     const dx = dir * (135 + strength * 105);
@@ -651,7 +750,7 @@
 
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
       state.micDenied = true;
-      liveRegion.textContent = "当前环境无法启用麦克风，可以左右滑动屏幕起风。";
+      liveRegion.textContent = "当前环境无法启用麦克风，可以左右滑动屏幕翻页。";
       return;
     }
 
@@ -705,12 +804,12 @@
         state.micRequesting = false;
         intro.classList.add("is-listening");
         setMusicTarget(MUSIC_DUCKED, 0.8);
-        liveRegion.textContent = "麦克风已开启。轻轻吹一口气，或左右滑动屏幕。";
+        liveRegion.textContent = "麦克风已开启。轻轻吹一口气，让当前页的树叶动起来；左右滑动屏幕翻页。";
       })
       .catch(() => {
         state.micDenied = true;
         state.micRequesting = false;
-        liveRegion.textContent = "麦克风没有开启。可以左右滑动屏幕起风。";
+        liveRegion.textContent = "麦克风没有开启。可以左右滑动屏幕翻页。";
       });
   }
 
@@ -813,14 +912,101 @@
         mic.blowFrames = 0;
         mic.quietFrames = 0;
         const strength = clamp(0.36 + (rms - threshold) * 3.7, 0.36, 1);
-        triggerWind("forward", strength, "blow");
+        triggerLeafBreeze(strength, "blow");
       }
     }
   }
 
   /* -----------------------------
-     画页切换
+     吹气拂叶
      ----------------------------- */
+  function flutterPageLeaves(strength) {
+    const layer = activeLayer();
+    if (!layer || !layer.leaves) return;
+    const page = PAGES[state.current];
+    const baseOpacity = page.leafOpacity;
+    const leaves = layer.leaves.querySelectorAll(".page-leaf");
+
+    leaves.forEach((leaf, index) => {
+      leaf.getAnimations().forEach((animation) => animation.cancel());
+      const pull = 0.55 + strength * 0.75;
+      const dx = -(22 + Math.random() * 38) * pull;
+      const dy = -(8 + Math.random() * 26) * pull + (Math.random() < 0.3 ? 10 : 0);
+      const rot = (index % 3 === 0 ? -1 : 1) * (16 + Math.random() * 48) * pull;
+      const duration = 2000 + Math.random() * 500 - strength * 200;
+      const delay = index * 40 + Math.random() * 70;
+      const bright = Math.min(0.82, baseOpacity + 0.28);
+
+      leaf.animate(
+        [
+          { transform: "translate3d(0, 0, 0) rotate(0deg) scale(1)", opacity: baseOpacity },
+          {
+            transform: `translate3d(${(dx * 0.32).toFixed(1)}px, ${(dy * 0.55 - 8).toFixed(1)}px, 0) rotate(${(rot * 0.35).toFixed(1)}deg) scale(1.03)`,
+            opacity: bright,
+            offset: 0.22,
+          },
+          {
+            transform: `translate3d(${(dx * 0.92).toFixed(1)}px, ${dy.toFixed(1)}px, 0) rotate(${rot.toFixed(1)}deg) scale(1)`,
+            opacity: bright,
+            offset: 0.5,
+          },
+          {
+            transform: `translate3d(${(dx * 0.68).toFixed(1)}px, ${(dy * 1.2).toFixed(1)}px, 0) rotate(${(rot * 1.25).toFixed(1)}deg) scale(0.98)`,
+            opacity: Math.min(0.8, baseOpacity + 0.18),
+            offset: 0.78,
+          },
+          { transform: "translate3d(0, 0, 0) rotate(0deg) scale(1)", opacity: baseOpacity },
+        ],
+        {
+          duration,
+          delay,
+          easing: "cubic-bezier(.16,.62,.22,1)",
+        }
+      );
+    });
+  }
+
+  function flutterIntroLeaf(strength) {
+    if (state.introGone || state.started) return;
+    introLeafHit.getAnimations().forEach((animation) => animation.cancel());
+    const dx = -(5 + strength * 10);
+    const dy = -(3 + strength * 7);
+    const rot = -(4 + strength * 12);
+
+    introLeafHit.animate(
+      [
+        { transform: "translate3d(0, 0, 0) rotate(0deg)" },
+        {
+          transform: `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0) rotate(${rot.toFixed(1)}deg)`,
+          offset: 0.28,
+        },
+        {
+          transform: `translate3d(${(dx * 0.35).toFixed(1)}px, ${(dy * 0.15).toFixed(1)}px, 0) rotate(${(rot * 0.25).toFixed(1)}deg)`,
+          offset: 0.62,
+        },
+        {
+          transform: `translate3d(${(dx * 0.14).toFixed(1)}px, ${(dy * 0.06 - 1).toFixed(1)}px, 0) rotate(${(rot * 0.08).toFixed(1)}deg)`,
+          offset: 0.82,
+        },
+        { transform: "translate3d(0, 0, 0) rotate(0deg)" },
+      ],
+      {
+        duration: 1700 + strength * 500,
+        easing: "cubic-bezier(.2,.6,.22,1)",
+      }
+    );
+  }
+
+  function triggerLeafBreeze(strength, source = "blow") {
+    if (state.transitioning) return false;
+    ensureAudioStarted();
+    state.lastWindAt = performance.now();
+    flutterPageLeaves(strength);
+    if (!state.started && !state.introGone) flutterIntroLeaf(strength);
+    playWindSound("forward", strength * 0.85);
+    return true;
+  }
+
   function triggerWind(direction, strength, source = "swipe") {
     if (state.transitioning) return false;
     ensureAudioStarted();
@@ -1221,6 +1407,7 @@
     window.__WIND__ = {
       pages: PAGES,
       trigger: triggerWind,
+      breeze: triggerLeafBreeze,
       goTo(index, options = {}) {
         if (index < 0 || index >= PAGES.length) return false;
         if (state.transitioning) return false;
@@ -1255,6 +1442,10 @@
           musicGain: state.audio.musicGain ? state.audio.musicGain.gain.value : null,
           masterGain: state.audio.masterGain ? state.audio.masterGain.gain.value : null,
           activeLayer: state.activeLayer,
+          pageLeaves: activeLayer().leaves ? activeLayer().leaves.childElementCount : 0,
+          leafAnimations: activeLayer().leaves
+            ? [...activeLayer().leaves.children].filter((el) => el.getAnimations().length > 0).length
+            : 0,
         };
       },
     };
