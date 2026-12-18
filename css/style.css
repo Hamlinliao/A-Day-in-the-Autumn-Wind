@@ -513,11 +513,23 @@ button {
   visibility: hidden;
 }
 
+/* 点击底部页点翻页时，首页文案和叶片快速退场 */
+.intro.is-quick.is-blown .intro-heading,
+.intro.is-quick.is-blown .intro-lines {
+  transition-duration: 0.32s;
+}
+
+.intro.is-quick .intro-leaf-stage,
+.intro.is-quick .intro-prompt,
+.intro.is-quick .intro-subprompt {
+  transition-duration: 0.3s;
+}
+
 /* ---------- 章节目录落款 ---------- */
 .chapter {
   position: absolute;
   left: 50%;
-  bottom: calc(env(safe-area-inset-bottom, 0px) + 7.4%);
+  bottom: calc(env(safe-area-inset-bottom, 0px) + max(7.4%, 64px));
   z-index: 9;
   display: flex;
   align-items: center;
@@ -567,11 +579,12 @@ button {
 .pager {
   position: absolute;
   left: 50%;
-  bottom: calc(env(safe-area-inset-bottom, 0px) + 8px);
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 4px);
   z-index: 10;
   display: flex;
   align-items: center;
   justify-content: center;
+  padding: 0 4px;
   transform: translateX(-50%);
   color: var(--chapter-ink);
   pointer-events: auto;
@@ -581,8 +594,8 @@ button {
 .pager-dot {
   display: grid;
   place-items: center;
-  width: 28px;
-  height: 26px;
+  width: clamp(36px, 9vw, 44px);
+  height: 44px;
   padding: 0;
   border: 0;
   background: transparent;
@@ -597,26 +610,30 @@ button {
 .pager-dot::before {
   content: "";
   display: block;
-  width: 4px;
-  height: 4px;
+  width: 5px;
+  height: 5px;
   border-radius: 999px;
   background: currentColor;
-  opacity: 0.32;
+  opacity: 0.4;
   transition: width 0.45s var(--ease-soft), opacity 0.45s ease;
-}
-
-.pager-dot.is-active::before {
-  width: 18px;
-  opacity: 0.9;
 }
 
 .pager-dot:hover::before {
   opacity: 0.68;
 }
 
+.pager-dot:active::before {
+  opacity: 1;
+}
+
+.pager-dot.is-active::before {
+  width: 20px;
+  opacity: 0.95;
+}
+
 .pager-dot:focus-visible {
   outline: 1px dashed currentColor;
-  outline-offset: -4px;
+  outline-offset: -10px;
   border-radius: 999px;
 }
 
@@ -732,19 +749,6 @@ button {
   .intro-subprompt {
     margin-top: 8px;
     font-size: 7.5px;
-  }
-
-  .chapter {
-    bottom: calc(env(safe-area-inset-bottom, 0px) + 6.2%);
-  }
-
-  .pager {
-    bottom: calc(env(safe-area-inset-bottom, 0px) + 5px);
-  }
-
-  .pager-dot {
-    width: 26px;
-    height: 24px;
   }
 
   .sound-toggle {

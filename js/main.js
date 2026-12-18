@@ -133,6 +133,9 @@
   const MUSIC_DUCKED = 0.14;
   const MUSIC_START = 10;
   const SWIPE_THRESHOLD = 34;
+  const PAGER_SWITCH_MS = 520;
+  const TRANSITION_WATCHDOG_MS = 450;
+  const INTRO_QUICK_MS = 460;
   const TAU = Math.PI * 2;
 
   const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
@@ -207,6 +210,7 @@
     lastFrameAt: performance.now(),
     lastWindAt: 0,
     preloadTimer: null,
+    introTimer: null,
     finaleFading: false,
     finaleEnded: false,
     micRequesting: false,
@@ -254,10 +258,11 @@
     windArt.setAttribute("viewBox", `0 0 ${state.frameWidth} ${state.frameHeight}`);
   }
 
-  function preparePage(layerIndex, pageIndex) {
+  function preparePage(layerIndex, pageIndex, options = {}) {
     const layer = layers[layerIndex];
     const page = PAGES[pageIndex];
     if (!layer || !page) return;
+    const preload = options.preload || "metadata";
 
     layer.el.style.background = page.sky;
     layer.el.style.setProperty("--sky", page.sky);
@@ -274,10 +279,12 @@
       video.classList.remove("is-playing");
       video.dataset.page = next;
       video.loop = pageIndex !== FINAL_PAGE;
+      video.preload = preload;
       video.src = page.video;
       video.load();
     } else {
       video.loop = pageIndex !== FINAL_PAGE;
+      if (video.preload !== preload) video.preload = preload;
     }
     video.muted = true;
     video.playsInline = true;
@@ -343,7 +350,7 @@
       state.preloadTimer = null;
       if (state.transitioning) return;
       const next = (state.current + 1) % PAGES.length;
-      preparePage(1 - state.activeLayer, next);
+      preparePage(1 - state.activeLayer, next, { preload: "metadata" });
     }, 1800);
   }
 
@@ -709,9 +716,18 @@
   /* -----------------------------
      首页
      ----------------------------- */
-  function dismissIntro(direction, strength) {
+  function clearIntroTimer() {
+    if (state.introTimer) {
+      clearTimeout(state.introTimer);
+      state.introTimer = null;
+    }
+  }
+
+  function dismissIntro(direction, strength, options = {}) {
     if (state.started || state.introGone) return;
+    const quick = Boolean(options.quick);
     state.started = true;
+    if (quick) intro.classList.add("is-quick");
     intro.classList.add("is-blown");
     introLeafHit.disabled = true;
     introLeafHit.getAnimations().forEach((animation) => animation.cancel());
@@ -731,7 +747,7 @@
           },
         ],
         {
-          duration: 1150,
+          duration: quick ? 420 : 1150,
           easing: "cubic-bezier(.18,.62,.2,1)",
           fill: "forwards",
         }
@@ -740,10 +756,24 @@
       /* noop */
     }
 
-    setTimeout(() => {
+    clearIntroTimer();
+    state.introTimer = setTimeout(() => {
+      state.introTimer = null;
       intro.classList.add("is-gone");
       state.introGone = true;
-    }, 1750);
+    }, quick ? INTRO_QUICK_MS : 1750);
+  }
+
+  function expediteIntro() {
+    if (state.introGone || !state.started) return;
+    intro.classList.add("is-quick", "is-blown");
+    introLeafHit.disabled = true;
+    clearIntroTimer();
+    state.introTimer = setTimeout(() => {
+      state.introTimer = null;
+      intro.classList.add("is-gone");
+      state.introGone = true;
+    }, 260);
   }
 
   function requestMicrophone() {
@@ -1021,13 +1051,15 @@
       button.className = "pager-dot";
       button.dataset.page = String(index);
       button.setAttribute("aria-label", `第${index + 1}页：${page.name} ${page.time}`);
+      button.title = `${page.name} · ${page.time}`;
       pager.appendChild(button);
       pagerButtons.push(button);
     });
 
     pager.addEventListener("pointerdown", (event) => event.stopPropagation());
     pager.addEventListener("click", (event) => {
-      const button = event.target.closest(".pager-dot");
+      const button =
+        event.target instanceof Element ? event.target.closest(".pager-dot") : null;
       if (!button) return;
       event.preventDefault();
       event.stopPropagation();
@@ -1045,16 +1077,38 @@
   }
 
   function goToPage(index, source = "pager") {
-    if (state.transitioning) return false;
-    if (index < 0 || index >= PAGES.length || index === state.current) return false;
+    const target = Number(index);
+    if (!Number.isInteger(target) || target < 0 || target >= PAGES.length) {
+      return false;
+    }
 
     ensureAudioStarted();
-    const wrapForward = state.current === FINAL_PAGE && index === 0;
-    const direction = wrapForward || index > state.current ? "forward" : "backward";
-    if (!state.started) dismissIntro(direction, 0.7);
+    // 页点切换永远以最后一次点击为准：先收尾当前转场，再切到新目标。
+    if (state.transitioning) finishPageTurn(performance.now());
 
-    const started = startPageTurn(index, direction, 0.62, source);
-    if (started) emitWind(direction, 0.62);
+    if (target === state.current) {
+      if (!state.introGone) {
+        if (!state.started) dismissIntro("forward", 0.7, { quick: true });
+        else expediteIntro();
+      }
+      if (pagerButtons.length) setPager(state.current);
+      return false;
+    }
+
+    const wrapForward = state.current === FINAL_PAGE && target === 0;
+    const direction = wrapForward || target > state.current ? "forward" : "backward";
+    if (!state.introGone) {
+      if (!state.started) dismissIntro(direction, 0.7, { quick: true });
+      else expediteIntro();
+    }
+
+    const started = startPageTurn(target, direction, 0.62, source, {
+      duration: PAGER_SWITCH_MS,
+    });
+    if (started) {
+      if (pagerButtons.length) setPager(target);
+      emitWind(direction, 0.62);
+    }
     return started;
   }
 
@@ -1082,7 +1136,7 @@
     return started;
   }
 
-  function startPageTurn(target, direction, strength, source) {
+  function startPageTurn(target, direction, strength, source, options = {}) {
     if (state.transitioning) return false;
     if (target === state.current) return false;
 
@@ -1093,7 +1147,7 @@
     const inLayer = layers[incoming];
     const outLayer = layers[outgoing];
 
-    preparePage(incoming, target);
+    preparePage(incoming, target, { preload: "auto" });
     inLayer.video.loop = target !== FINAL_PAGE;
     try {
       inLayer.video.currentTime = 0;
@@ -1115,9 +1169,14 @@
     frame.dataset.tone = PAGES[target].tone;
     hideChapter();
 
-    const duration = 1900 - strength * 600;
+    const requestedDuration = Number(options.duration);
+    const duration = clamp(
+      Number.isFinite(requestedDuration) ? requestedDuration : 1900 - strength * 600,
+      280,
+      2600
+    );
     state.transitioning = true;
-    state.transition = {
+    const transition = {
       target,
       direction,
       strength,
@@ -1127,6 +1186,10 @@
       startedAt: now,
       duration,
     };
+    state.transition = transition;
+    transition.timer = setTimeout(() => {
+      if (state.transition === transition) finishPageTurn(performance.now());
+    }, duration + TRANSITION_WATCHDOG_MS);
 
     frame.classList.add("is-turning");
     updatePaperEdge(0, direction, strength, now);
@@ -1208,6 +1271,10 @@
   function finishPageTurn(now) {
     const transition = state.transition;
     if (!transition) return;
+    if (transition.timer) {
+      clearTimeout(transition.timer);
+      transition.timer = null;
+    }
 
     const inLayer = layers[transition.incoming];
     const outLayer = layers[transition.outgoing];
@@ -1296,12 +1363,13 @@
 
   function onPointerDown(event) {
     if (event.pointerType === "mouse" && event.button !== 0) return;
+    if (event.isPrimary === false) return;
     if (isSoundTarget(event.target)) return;
 
     ensureAudioStarted();
     playCurrentPage();
 
-    if (state.pointer) return;
+    // 覆盖可能残留的旧指针状态，避免一次丢失 pointerup 后整页划动失灵。
     state.pointer = {
       id: event.pointerId,
       startX: event.clientX,
@@ -1395,7 +1463,7 @@
   function init() {
     syncSizes();
 
-    preparePage(0, 0);
+    preparePage(0, 0, { preload: "auto" });
     layers[0].el.style.zIndex = "2";
     layers[1].el.style.zIndex = "1";
     playVideo(layers[0].video);
@@ -1405,7 +1473,7 @@
     buildPager();
     applyPageMeta(0);
 
-    intro.classList.remove("is-blown", "is-gone", "is-visible");
+    intro.classList.remove("is-blown", "is-gone", "is-visible", "is-quick");
     introLeafHit.disabled = false;
     requestAnimationFrame(() => intro.classList.add("is-visible"));
 
@@ -1419,6 +1487,7 @@
     window.addEventListener("pointercancel", onPointerCancel);
     window.addEventListener("contextmenu", (event) => event.preventDefault());
     window.addEventListener("keydown", onKeyDown);
+    window.addEventListener("blur", onPointerCancel);
 
     soundToggle.addEventListener("pointerdown", (event) => {
       event.stopPropagation();
@@ -1429,6 +1498,9 @@
     layers.forEach((layer) => {
       layer.video.addEventListener("playing", () => {
         layer.video.classList.add("is-playing");
+      });
+      layer.video.addEventListener("error", () => {
+        layer.video.classList.remove("is-playing");
       });
       layer.video.addEventListener("timeupdate", () => {
         if (layer.video === activeVideo()) checkFinale(performance.now());
@@ -1444,7 +1516,10 @@
     bgm.addEventListener("ended", loopMusicFromOffset);
 
     document.addEventListener("visibilitychange", () => {
-      if (document.hidden) return;
+      if (document.hidden) {
+        state.pointer = null;
+        return;
+      }
       const ctx = state.audio.ctx;
       if (ctx && ctx.state === "suspended") ctx.resume().catch(() => {});
       if (state.audio.started) {
