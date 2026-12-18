@@ -185,6 +185,8 @@
   const chapterName = $("#chapterName");
   const chapterTime = $("#chapterTime");
   const soundToggle = $("#soundToggle");
+  const pager = $("#pager");
+  const pagerButtons = [];
   const bgm = $("#bgm");
   const liveRegion = $("#live");
   const themeMeta = document.querySelector('meta[name="theme-color"]');
@@ -365,6 +367,7 @@
     frame.dataset.page = String(index);
     frame.dataset.tone = page.tone;
     if (themeMeta) themeMeta.setAttribute("content", page.theme || page.sky);
+    if (pagerButtons.length) setPager(index);
   }
 
   /* -----------------------------
@@ -413,6 +416,7 @@
       }
 
       bgm.loop = false;
+      bgm.preload = "auto";
       bgm.muted = state.audio.fallback ? state.audio.muted : false;
       bgm.volume = state.audio.fallback ? 0 : 1;
 
@@ -1007,6 +1011,53 @@
     return true;
   }
 
+  function buildPager() {
+    if (!pager) return;
+    pager.replaceChildren();
+    pagerButtons.length = 0;
+    PAGES.forEach((page, index) => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "pager-dot";
+      button.dataset.page = String(index);
+      button.setAttribute("aria-label", `第${index + 1}页：${page.name} ${page.time}`);
+      pager.appendChild(button);
+      pagerButtons.push(button);
+    });
+
+    pager.addEventListener("pointerdown", (event) => event.stopPropagation());
+    pager.addEventListener("click", (event) => {
+      const button = event.target.closest(".pager-dot");
+      if (!button) return;
+      event.preventDefault();
+      event.stopPropagation();
+      goToPage(Number(button.dataset.page), "pager");
+    });
+  }
+
+  function setPager(index) {
+    pagerButtons.forEach((button, i) => {
+      const active = i === index;
+      button.classList.toggle("is-active", active);
+      if (active) button.setAttribute("aria-current", "page");
+      else button.removeAttribute("aria-current");
+    });
+  }
+
+  function goToPage(index, source = "pager") {
+    if (state.transitioning) return false;
+    if (index < 0 || index >= PAGES.length || index === state.current) return false;
+
+    ensureAudioStarted();
+    const wrapForward = state.current === FINAL_PAGE && index === 0;
+    const direction = wrapForward || index > state.current ? "forward" : "backward";
+    if (!state.started) dismissIntro(direction, 0.7);
+
+    const started = startPageTurn(index, direction, 0.62, source);
+    if (started) emitWind(direction, 0.62);
+    return started;
+  }
+
   function triggerWind(direction, strength, source = "swipe") {
     if (state.transitioning) return false;
     ensureAudioStarted();
@@ -1345,13 +1396,13 @@
     syncSizes();
 
     preparePage(0, 0);
-    preparePage(1, 1);
     layers[0].el.style.zIndex = "2";
     layers[1].el.style.zIndex = "1";
     playVideo(layers[0].video);
 
     hideChapter();
     updateSoundUI();
+    buildPager();
     applyPageMeta(0);
 
     intro.classList.remove("is-blown", "is-gone", "is-visible");
@@ -1408,6 +1459,7 @@
       pages: PAGES,
       trigger: triggerWind,
       breeze: triggerLeafBreeze,
+      goToPage,
       goTo(index, options = {}) {
         if (index < 0 || index >= PAGES.length) return false;
         if (state.transitioning) return false;

@@ -71,6 +71,9 @@
         <span class="chapter-time" id="chapterTime">06:30</span>
       </div>
 
+      <!-- 底部页点：点击直接切换画页 -->
+      <nav class="pager" id="pager" aria-label="画页切换"></nav>
+
       <!-- 极小半透明声音开关 -->
       <button class="sound-toggle" id="soundToggle" type="button" aria-label="开启声音" aria-pressed="false">
         <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -82,7 +85,7 @@
       </button>
 
       <div class="sr-only" id="live" aria-live="polite"></div>
-      <div class="sr-only" id="instructions">轻触叶片可开启麦克风。授权后轻轻吹气，会让当前画页的树叶随风飘动；向左或向右滑动屏幕翻页。第五页深夜播放结束后，画面停留，反方向滑动可回看，向前滑动会重新开始新的一天。</div>
+      <div class="sr-only" id="instructions">轻触叶片可开启麦克风。授权后轻轻吹气，会让当前画页的树叶随风飘动；向左或向右滑动屏幕，或点击底部的页点翻页。第五页深夜播放结束后，画面停留，反方向滑动或点击页点可回看，向前滑动会重新开始新的一天。</div>
 
       <!-- 叶片图形，供首页叶片与风中飘叶复用 -->
       <svg class="leaf-defs" aria-hidden="true" focusable="false">
@@ -107,7 +110,7 @@
     </div>
   </main>
 
-  <audio id="bgm" src="assets/audio/autumn-wind.mp3" preload="auto" aria-hidden="true"></audio>
+  <audio id="bgm" src="assets/audio/autumn-wind.mp3" preload="none" aria-hidden="true"></audio>
   <script src="js/main.js"></script>
 </body>
 </html>

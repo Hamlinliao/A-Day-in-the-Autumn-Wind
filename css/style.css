@@ -517,7 +517,7 @@ button {
 .chapter {
   position: absolute;
   left: 50%;
-  bottom: calc(env(safe-area-inset-bottom, 0px) + 5.5%);
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 7.4%);
   z-index: 9;
   display: flex;
   align-items: center;
@@ -561,6 +561,63 @@ button {
   font-size: clamp(8.5px, 1.1vh, 10px);
   letter-spacing: 0.16em;
   opacity: 0.8;
+}
+
+/* ---------- 底部极简页点 ---------- */
+.pager {
+  position: absolute;
+  left: 50%;
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 8px);
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transform: translateX(-50%);
+  color: var(--chapter-ink);
+  pointer-events: auto;
+  touch-action: manipulation;
+}
+
+.pager-dot {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 26px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  appearance: none;
+  -webkit-appearance: none;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.pager-dot::before {
+  content: "";
+  display: block;
+  width: 4px;
+  height: 4px;
+  border-radius: 999px;
+  background: currentColor;
+  opacity: 0.32;
+  transition: width 0.45s var(--ease-soft), opacity 0.45s ease;
+}
+
+.pager-dot.is-active::before {
+  width: 18px;
+  opacity: 0.9;
+}
+
+.pager-dot:hover::before {
+  opacity: 0.68;
+}
+
+.pager-dot:focus-visible {
+  outline: 1px dashed currentColor;
+  outline-offset: -4px;
+  border-radius: 999px;
 }
 
 /* ---------- 极小声音开关 ---------- */
@@ -678,7 +735,16 @@ button {
   }
 
   .chapter {
-    bottom: calc(env(safe-area-inset-bottom, 0px) + 4.6%);
+    bottom: calc(env(safe-area-inset-bottom, 0px) + 6.2%);
+  }
+
+  .pager {
+    bottom: calc(env(safe-area-inset-bottom, 0px) + 5px);
+  }
+
+  .pager-dot {
+    width: 26px;
+    height: 24px;
   }
 
   .sound-toggle {
